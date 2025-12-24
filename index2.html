@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="QuickServe">
+    <meta name="format-detection" content="telephone=no">
+    <title>QuickServe - Digital Menu & Ordering</title>
+    
+    <!-- Bootstrap 5.3 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- QR Code Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #8B5CF6;
+            --secondary-color: #A78BFA;
+            --dark-color: #2C3E50;
+            --light-bg: #F8F9FA;
+            --success-color: #28A745;
+            --danger-color: #DC3545;
+            --text-dark: #212529;
+            --text-muted: #6C757D;
+            --border-radius: 12px;
+            --box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: rgba(0,0,0,0);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--light-bg);
+            color: var(--text-dark);
+            overflow-x: hidden;
+            padding-bottom: calc(80px + env(safe-area-inset-bottom));
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* Header Styles */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 16px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: var(--box-shadow);
+        }
+
+        .app-header .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 768px;
+            margin: 0 auto;
+        }
+
+        .app-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .language-selector {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 768px;
+            margin: 70px auto 0;
+            padding: 0 16px;
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Login Screen */
+        .login-container {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 24px;
+            margin-top: 20px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-section img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            margin-bottom: 16px;
+        }
+
+        .logo-section h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .logo-section p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #E9ECEF;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .auth-tab.active {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text-dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #E9ECEF;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+            min-height: 48px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139,92,246,0.3);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+            opacity: 0.9;
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 14px;
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 12px;
+        }
+
+        .btn-outline {
+            width: 100%;
+            padding: 14px;
+            background: white;
+            color: var(--text-dark);
+            border: 2px solid #E9ECEF;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            touch-action: manipulation;
+            min-height: 48px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .btn-outline:active {
+            background: var(--light-bg);
+            transform: scale(0.98);
+        }
+
+        .divider {
+            text-align: center;
+            margin: 24px 0;
+            position: relative;
+        }
+
+        .divider::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 100%;
+            height: 1px;
+            background: #E9ECEF;
+        }
+
+        .divider span {
+            background: white;
+            padding: 0 16px;
+            position: relative;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* QR Scanner */
+        #qr-reader {
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        /* Menu Categories */
+        .menu-categories {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .category-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .category-card:active {
+            transform: scale(0.98);
+        }
+
+        .category-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+        }
+
+        .category-info {
+            padding: 12px;
+        }
+
+        .category-info h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-dark);
+        }
+
+        .category-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .availability-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--success-color);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .unavailable-badge {
+            background: var(--text-muted);
+        }
+
+        /* Subcategory Tabs */
+        .subcategory-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 16px 0;
+            margin-bottom: 16px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .subcategory-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .subcategory-tab {
+            flex-shrink: 0;
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #E9ECEF;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .subcategory-tab.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Menu Items */
+        .menu-items {
+            margin-top: 20px;
+        }
+
+        .menu-item {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--box-shadow);
+            display: flex;
+            gap: 16px;
+        }
+
+        .menu-item-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .menu-item-info {
+            flex: 1;
+        }
+
+        .menu-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 8px;
+        }
+
+        .menu-item-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .menu-item-type {
+            width: 16px;
+            height: 16px;
+            border: 2px solid;
+            border-radius: 2px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+        }
+
+        .menu-item-type.veg {
+            border-color: var(--success-color);
+        }
+
+        .menu-item-type.veg::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--success-color);
+            border-radius: 50%;
+        }
+
+        .menu-item-type.non-veg {
+            border-color: var(--danger-color);
+        }
+
+        .menu-item-type.non-veg::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 4px solid transparent;
+            border-right: 4px solid transparent;
+            border-bottom: 7px solid var(--danger-color);
+        }
+
+        .menu-item-tags {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+
+        .item-tag {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .item-tag.vegan {
+            background: #D4EDDA;
+            color: #155724;
+        }
+
+        .item-tag.vegetarian {
+            background: #FFF3CD;
+            color: #856404;
+        }
+
+        .item-tag.gluten-free {
+            background: #D1ECF1;
+            color: #0C5460;
+        }
+
+        .menu-item-description {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .menu-item-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-item-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .add-to-cart-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: var(--light-bg);
+            padding: 6px;
+            border-radius: 6px;
+        }
+
+        .quantity-control button {
+            width: 28px;
+            height: 28px;
+            border: none;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .quantity-control span {
+            font-weight: 600;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        /* Cart */
+        .cart-fab {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(139,92,246,0.4);
+            z-index: 999;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger-color);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .cart-container {
+            background: white;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            padding: 20px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            border-bottom: 1px solid #E9ECEF;
+        }
+
+        .cart-item-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .cart-item-info p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .cart-summary {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #E9ECEF;
+        }
+
+        .cart-summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .cart-summary-row.total {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-color);
+            padding-top: 12px;
+            border-top: 2px solid #E9ECEF;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--border-radius);
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: var(--light-bg);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Order Type Selection */
+        .order-type-card {
+            border: 2px solid #E9ECEF;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .order-type-card:hover {
+            border-color: var(--primary-color);
+        }
+
+        .order-type-card.selected {
+            border-color: var(--primary-color);
+            background: rgba(139,92,246,0.05);
+        }
+
+        .order-type-card h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .order-type-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Payment Options */
+        .payment-method {
+            border: 2px solid #E9ECEF;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition);
+        }
+
+        .payment-method.selected {
+            border-color: var(--primary-color);
+            background: rgba(139,92,246,0.05);
+        }
+
+        .payment-method i {
+            font-size: 24px;
+            color: var(--primary-color);
+        }
+
+        .payment-method-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .payment-method-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Back Button */
+        .back-btn {
+            position: fixed;
+            top: 70px;
+            left: 16px;
+            width: 40px;
+            height: 40px;
+            background: white;
+            border: none;
+            border-radius: 50%;
+            box-shadow: var(--box-shadow);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .back-btn.active {
+            display: flex;
+        }
+
+        /* Success Animation */
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            margin: 20px auto;
+            background: var(--success-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 576px) {
+            .menu-categories {
+                grid-template-columns: 1fr;
+            }
+            
+            .app-header h1 {
+                font-size: 20px;
+            }
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-3 { margin-bottom: 16px; }
+        .mb-4 { margin-bottom: 24px; }
+        .mt-3 { margin-top: 16px; }
+        .d-none { display: none !important; }
+
+        /* iOS Click Fix - Critical */
+        button, .btn-primary, .btn-outline, .auth-tab {
+            pointer-events: auto !important;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* Remove any pseudo-elements that might block clicks */
+        button::before, button::after,
+        .btn-primary::before, .btn-primary::after,
+        .btn-outline::before, .btn-outline::after {
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- App Header -->
+    <div class="app-header">
+        <div class="header-content">
+            <h1>QuickServe</h1>
+            <select class="language-selector" id="languageSelector">
+                <option value="en">English</option>
+                <option value="ar">العربية</option>
+                <option value="ru">Русский</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <button class="back-btn" id="backBtn">
+        <i class="fas fa-arrow-left"></i>
+    </button>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        
+        <!-- Screen 1: Login/Welcome -->
+        <div id="loginScreen" class="screen active">
+            <div class="login-container">
+                <div class="logo-section">
+                    <div style="width: 120px; height: 120px; margin: 0 auto 16px; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-utensils" style="font-size: 48px; color: white;"></i>
+                    </div>
+                    <h2>QuickServe</h2>
+                    <p>Scan, Order, Enjoy!</p>
+                </div>
+
+                <!-- QR Code Scanner Section -->
+                <div id="qrScannerSection">
+                    <button type="button" class="btn-primary" id="startQRScanBtn">
+                        <i class="fas fa-qrcode"></i> Scan QR Code
+                    </button>
+                    
+                    <div id="qr-reader" class="d-none"></div>
+                    
+                    <div class="mt-3">
+                        <label class="btn-outline" for="qrFileInput">
+                            <i class="fas fa-upload"></i>
+                            Upload QR Code
+                        </label>
+                        <input type="file" id="qrFileInput" accept="image/*" style="display: none;" onchange="handleQRUpload(event)">
+                    </div>
+
+                    <button type="button" class="btn-outline" id="tryDemoBtn" style="margin-top: 12px;">
+                        <i class="fas fa-store"></i> Try Demo Restaurant
+                    </button>
+
+                    <div class="divider">
+                        <span>OR</span>
+                    </div>
+                </div>
+
+                <!-- Auth Tabs -->
+                <div class="auth-tabs">
+                    <div class="auth-tab active" data-tab="signin">Sign In</div>
+                    <div class="auth-tab" data-tab="signup">Sign Up</div>
+                    <div class="auth-tab" data-tab="guest">Guest</div>
+                </div>
+
+                <!-- Sign In Form -->
+                <div id="signinForm" class="auth-form">
+                    <div class="form-group">
+                        <label>Email / Mobile Number</label>
+                        <input type="text" class="form-control" id="signinUsername" placeholder="Enter email or mobile">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" class="form-control" id="signinPassword" placeholder="Enter password">
+                    </div>
+                    <button class="btn-primary" onclick="handleSignIn()">Sign In</button>
+                </div>
+
+                <!-- Sign Up Form -->
+                <div id="signupForm" class="auth-form d-none">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" class="form-control" id="signupName" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" id="signupEmail" placeholder="Enter your email">
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <input type="tel" class="form-control" id="signupMobile" placeholder="+971XXXXXXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" class="form-control" id="signupPassword" placeholder="Create password">
+                    </div>
+                    <button class="btn-primary" onclick="handleSignUp()">Sign Up</button>
+                </div>
+
+                <!-- Guest Form -->
+                <div id="guestForm" class="auth-form d-none">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" class="form-control" id="guestName" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <input type="tel" class="form-control" id="guestMobile" placeholder="+971XXXXXXXXX">
+                    </div>
+                    <button class="btn-primary" onclick="handleGuestLogin()">Continue as Guest</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen 2: Main Menu Categories -->
+        <div id="menuScreen" class="screen">
+            <h2 class="mb-3" style="font-weight: 700; font-size: 24px; margin-top: 20px;">Our Menu</h2>
+            <div class="menu-categories" id="menuCategories"></div>
+        </div>
+
+        <!-- Screen 3: Menu Items with Subcategories -->
+        <div id="itemsScreen" class="screen">
+            <h2 class="mb-3" style="font-weight: 700; font-size: 22px; margin-top: 20px;" id="categoryTitle"></h2>
+            <div class="subcategory-tabs" id="subcategoryTabs"></div>
+            <div class="menu-items" id="menuItemsList"></div>
+        </div>
+
+    </div>
+
+    <!-- Cart FAB -->
+    <div class="cart-fab" id="cartFab" onclick="openCart()" style="display: none;">
+        <i class="fas fa-shopping-cart fa-lg"></i>
+        <span class="cart-badge" id="cartBadge">0</span>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cartModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Cart</h2>
+                <button class="modal-close" onclick="closeCart()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="cartItemsList"></div>
+            <div class="cart-summary">
+                <div class="cart-summary-row">
+                    <span>Subtotal</span>
+                    <span id="subtotalAmount">AED 0.00</span>
+                </div>
+                <div class="cart-summary-row">
+                    <span>Tax (5%)</span>
+                    <span id="taxAmount">AED 0.00</span>
+                </div>
+                <div class="cart-summary-row" id="deliveryChargeRow" style="display: none;">
+                    <span>Delivery Charge</span>
+                    <span id="deliveryCharge">AED 0.00</span>
+                </div>
+                <div class="cart-summary-row" id="packagingChargeRow" style="display: none;">
+                    <span>Packaging</span>
+                    <span id="packagingCharge">AED 0.00</span>
+                </div>
+                <div class="cart-summary-row total">
+                    <span>Total</span>
+                    <span id="totalAmount">AED 0.00</span>
+                </div>
+            </div>
+            <button class="btn-primary mt-3" onclick="proceedToCheckout()">Proceed to Checkout</button>
+        </div>
+    </div>
+
+    <!-- Order Type Modal -->
+    <div class="modal" id="orderTypeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Select Order Type</h2>
+                <button class="modal-close" onclick="closeOrderTypeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="order-type-card" onclick="selectOrderType('delivery')">
+                <h4><i class="fas fa-motorcycle"></i> Home Delivery</h4>
+                <p>Get it delivered to your doorstep</p>
+            </div>
+            <div class="order-type-card" onclick="selectOrderType('dine')">
+                <h4><i class="fas fa-chair"></i> Dine at Table</h4>
+                <p>Order for your table</p>
+            </div>
+            <div class="order-type-card" onclick="selectOrderType('pickup')">
+                <h4><i class="fas fa-shopping-bag"></i> Pickup</h4>
+                <p>Collect from restaurant</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div class="modal" id="orderDetailsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Order Details</h2>
+                <button class="modal-close" onclick="closeOrderDetailsModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="orderDetailsContent"></div>
+            <button class="btn-primary mt-3" onclick="proceedToPayment()">Continue to Payment</button>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Payment Method</h2>
+                <button class="modal-close" onclick="closePaymentModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="paymentOptions"></div>
+            <button class="btn-primary mt-3" onclick="processPayment()">Place Order</button>
+        </div>
+    </div>
+
+    <!-- OTP Modal -->
+    <div class="modal" id="otpModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Enter OTP</h2>
+            </div>
+            <p class="text-center mb-3">We've sent a verification code to your mobile</p>
+            <div class="form-group">
+                <input type="text" class="form-control text-center" id="otpInput" placeholder="Enter 4-digit OTP" maxlength="4" style="font-size: 24px; letter-spacing: 8px;">
+            </div>
+            <p class="text-center" style="font-size: 12px; color: var(--text-muted);">Demo OTP: 1234</p>
+            <button class="btn-primary mt-3" onclick="verifyOTP()">Verify OTP</button>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="successModal">
+        <div class="modal-content">
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2 class="text-center mb-3">Order Placed Successfully!</h2>
+            <p class="text-center mb-3" id="orderConfirmationText"></p>
+            <button class="btn-primary" onclick="closeSuccessModal()">Back to Menu</button>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Application State
+        const appState = {
+            currentScreen: 'loginScreen',
+            currentUser: null,
+            currentRestaurant: 'QuickServe',
+            currentCategory: null,
+            currentSubcategory: null,
+            cart: [],
+            orderType: null,
+            orderDetails: {},
+            selectedPaymentMethod: null,
+            currentLanguage: 'en'
+        };
+
+        // Enhanced Menu Data with Subcategories - 15-20 items per category
+        const menuData = {
+            categories: [
+                {
+                    id: 'breakfast',
+                    name: 'Breakfast Menu',
+                    description: '10 AM - 2 PM',
+                    image: 'https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=400',
+                    available: '10:00-14:00',
+                    subcategories: [
+                        {
+                            name: 'STARTERS',
+                            items: [
+                                { id: 1, name: 'Green Buckwheat with Pesto', type: 'veg', tags: ['VEGAN', 'GLUTEN FREE'], description: 'Organic buckwheat bowl with fresh basil pesto', price: 38, image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300' },
+                                { id: 2, name: 'Green Buckwheat with Smoked Salmon', type: 'non-veg', tags: [], description: 'Buckwheat with premium smoked salmon and spinach', price: 48, image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=300' },
+                                { id: 3, name: 'Seasonal Fruits and Berries', type: 'veg', tags: ['VEGAN', 'GLUTEN FREE'], description: 'Fresh seasonal fruit platter with honey', price: 32, image: 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=300' },
+                                { id: 4, name: 'Green Salad with Avocado', type: 'veg', tags: ['VEGETARIAN', 'GLUTEN FREE'], description: 'Mixed greens with avocado and honey dressing', price: 42, image: 'https://images.unsplash.com/photo-1546793665-c74683f339c1?w=300' },
+                                { id: 5, name: 'Hummus with Vegetables', type: 'veg', tags: ['VEGAN'], description: 'Creamy hummus with fresh cut vegetables', price: 28, image: 'https://images.unsplash.com/photo-1632778149955-e80f8ceca2e8?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'EGGS',
+                            items: [
+                                { id: 6, name: 'Eggs Benedict', type: 'non-veg', tags: [], description: 'Poached eggs with hollandaise on English muffin', price: 45, image: 'https://images.unsplash.com/photo-1608039829572-78524f79c4c7?w=300' },
+                                { id: 7, name: 'Scrambled Eggs with Truffle', type: 'non-veg', tags: ['VEGETARIAN'], description: 'Creamy scrambled eggs with truffle oil', price: 52, image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=300' },
+                                { id: 8, name: 'Omelette with Vegetables', type: 'non-veg', tags: ['VEGETARIAN'], description: 'Three egg omelette with mixed vegetables', price: 38, image: 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=300' },
+                                { id: 9, name: 'Shakshuka', type: 'non-veg', tags: ['VEGETARIAN'], description: 'Poached eggs in spicy tomato sauce', price: 42, image: 'https://images.unsplash.com/photo-1587887180621-c2b8da50d5ed?w=300' },
+                                { id: 10, name: 'Spanish Omelette', type: 'non-veg', tags: ['VEGETARIAN'], description: 'Classic Spanish tortilla with potatoes', price: 40, image: 'https://images.unsplash.com/photo-1608877907149-a206d75ba011?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'DOUGH',
+                            items: [
+                                { id: 11, name: 'Pancake Stack', type: 'veg', tags: ['VEGETARIAN'], description: 'Fluffy pancakes with maple syrup and berries', price: 35, image: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=300' },
+                                { id: 12, name: 'French Toast', type: 'veg', tags: ['VEGETARIAN'], description: 'Brioche French toast with cinnamon', price: 38, image: 'https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=300' },
+                                { id: 13, name: 'Croissant with Jam', type: 'veg', tags: ['VEGETARIAN'], description: 'Butter croissant with homemade jam', price: 25, image: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=300' },
+                                { id: 14, name: 'Belgian Waffles', type: 'veg', tags: ['VEGETARIAN'], description: 'Crispy waffles with whipped cream', price: 42, image: 'https://images.unsplash.com/photo-1562376552-0d160a2f238d?w=300' },
+                                { id: 15, name: 'Bagel with Cream Cheese', type: 'veg', tags: ['VEGETARIAN'], description: 'Toasted bagel with cream cheese and herbs', price: 28, image: 'https://images.unsplash.com/photo-1585932927854-5b1de8ff7882?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'SWEET',
+                            items: [
+                                { id: 16, name: 'Acai Bowl', type: 'veg', tags: ['VEGAN', 'GLUTEN FREE'], description: 'Acai with granola and fresh fruits', price: 45, image: 'https://images.unsplash.com/photo-1590301157890-4810ed352733?w=300' },
+                                { id: 17, name: 'Greek Yogurt with Honey', type: 'veg', tags: ['VEGETARIAN', 'GLUTEN FREE'], description: 'Greek yogurt with nuts and honey', price: 32, image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=300' },
+                                { id: 18, name: 'Chia Pudding', type: 'veg', tags: ['VEGAN'], description: 'Chia seeds with coconut milk and mango', price: 35, image: 'https://images.unsplash.com/photo-1623428454614-abaf00244e52?w=300' },
+                                { id: 19, name: 'Chocolate Croissant', type: 'veg', tags: ['VEGETARIAN'], description: 'Buttery croissant with dark chocolate', price: 30, image: 'https://images.unsplash.com/photo-1623334044303-241021148842?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'SMOOTHIE',
+                            items: [
+                                { id: 20, name: 'Green Detox Smoothie', type: 'veg', tags: ['VEGAN'], description: 'Spinach, kale, apple, and ginger', price: 28, image: 'https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=300' },
+                                { id: 21, name: 'Berry Blast Smoothie', type: 'veg', tags: ['VEGAN'], description: 'Mixed berries with banana and almond milk', price: 28, image: 'https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=300' },
+                                { id: 22, name: 'Tropical Mango Smoothie', type: 'veg', tags: ['VEGAN'], description: 'Mango, pineapple, and coconut water', price: 30, image: 'https://images.unsplash.com/photo-1546548970-71785318a17b?w=300' },
+                                { id: 23, name: 'Protein Power Smoothie', type: 'veg', tags: ['VEGETARIAN'], description: 'Banana, peanut butter, protein powder', price: 35, image: 'https://images.unsplash.com/photo-1638176066666-ffb2f013c7dd?w=300' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'lunch',
+                    name: 'Lunch Menu',
+                    description: 'All day dining',
+                    image: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400',
+                    available: '00:00-23:59',
+                    subcategories: [
+                        {
+                            name: 'SOUPS',
+                            items: [
+                                { id: 24, name: 'Tomato Soup', type: 'veg', tags: ['VEGAN'], description: 'Roasted tomato soup with basil', price: 28, image: 'https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?w=300' },
+                                { id: 25, name: 'Chicken Noodle Soup', type: 'non-veg', tags: [], description: 'Classic chicken soup with noodles', price: 32, image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=300' },
+                                { id: 26, name: 'Mushroom Cream Soup', type: 'veg', tags: ['VEGETARIAN'], description: 'Creamy mushroom soup with herbs', price: 30, image: 'https://images.unsplash.com/photo-1618898484164-82c5e2845eeb?w=300' },
+                                { id: 27, name: 'Lentil Soup', type: 'veg', tags: ['VEGAN', 'GLUTEN FREE'], description: 'Hearty lentil soup with vegetables', price: 28, image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'MAIN DISHES',
+                            items: [
+                                { id: 28, name: 'Grilled Chicken Breast', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Herb-marinated grilled chicken with vegetables', price: 65, image: 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=300' },
+                                { id: 29, name: 'Beef Stroganoff', type: 'non-veg', tags: [], description: 'Tender beef in creamy mushroom sauce', price: 85, image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?w=300' },
+                                { id: 30, name: 'Grilled Salmon Fillet', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Atlantic salmon with lemon butter sauce', price: 95, image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=300' },
+                                { id: 31, name: 'Lamb Kebab', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Grilled lamb skewers with rice', price: 78, image: 'https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=300' },
+                                { id: 32, name: 'Vegetable Curry', type: 'veg', tags: ['VEGAN', 'GLUTEN FREE'], description: 'Mixed vegetables in spicy curry sauce', price: 52, image: 'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=300' },
+                                { id: 33, name: 'Pasta Carbonara', type: 'non-veg', tags: [], description: 'Classic Italian pasta with bacon', price: 58, image: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=300' },
+                                { id: 34, name: 'Risotto with Mushrooms', type: 'veg', tags: ['VEGETARIAN', 'GLUTEN FREE'], description: 'Creamy mushroom risotto', price: 55, image: 'https://images.unsplash.com/photo-1476124369491-c4cc9b4f9346?w=300' },
+                                { id: 35, name: 'Beef Burger Deluxe', type: 'non-veg', tags: [], description: 'Premium beef burger with fries', price: 62, image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300' },
+                                { id: 36, name: 'Chicken Tikka Masala', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Spiced chicken in creamy tomato sauce', price: 68, image: 'https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=300' },
+                                { id: 37, name: 'Fish and Chips', type: 'non-veg', tags: [], description: 'Battered fish with crispy fries', price: 58, image: 'https://images.unsplash.com/photo-1579208570378-8c970854bc23?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'SIDES',
+                            items: [
+                                { id: 38, name: 'French Fries', type: 'veg', tags: ['VEGAN'], description: 'Crispy golden fries', price: 18, image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=300' },
+                                { id: 39, name: 'Mashed Potatoes', type: 'veg', tags: ['VEGETARIAN', 'GLUTEN FREE'], description: 'Creamy mashed potatoes with butter', price: 22, image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=300' },
+                                { id: 40, name: 'Grilled Vegetables', type: 'veg', tags: ['VEGAN', 'GLUTEN FREE'], description: 'Seasonal grilled vegetables', price: 25, image: 'https://images.unsplash.com/photo-1556448592-3c0dbbeadf56?w=300' },
+                                { id: 41, name: 'Rice Pilaf', type: 'veg', tags: ['VEGAN'], description: 'Fragrant rice with herbs', price: 20, image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=300' },
+                                { id: 42, name: 'Coleslaw', type: 'veg', tags: ['VEGETARIAN'], description: 'Fresh cabbage slaw', price: 15, image: 'https://images.unsplash.com/photo-1628773822990-202e1b6e5ad6?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'DESSERTS',
+                            items: [
+                                { id: 43, name: 'Chocolate Lava Cake', type: 'veg', tags: ['VEGETARIAN'], description: 'Warm chocolate cake with molten center', price: 38, image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=300' },
+                                { id: 44, name: 'Tiramisu', type: 'veg', tags: ['VEGETARIAN'], description: 'Classic Italian dessert', price: 42, image: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=300' },
+                                { id: 45, name: 'Cheesecake', type: 'veg', tags: ['VEGETARIAN'], description: 'New York style cheesecake', price: 40, image: 'https://images.unsplash.com/photo-1533134242820-b7ea9cc0a75d?w=300' },
+                                { id: 46, name: 'Apple Pie', type: 'veg', tags: ['VEGETARIAN'], description: 'Traditional apple pie with ice cream', price: 35, image: 'https://images.unsplash.com/photo-1535920527002-b35e96722eb9?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'BEVERAGES',
+                            items: [
+                                { id: 47, name: 'Fresh Orange Juice', type: 'veg', tags: ['VEGAN'], description: 'Freshly squeezed orange juice', price: 18, image: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=300' },
+                                { id: 48, name: 'Cappuccino', type: 'veg', tags: ['VEGETARIAN'], description: 'Italian coffee with steamed milk', price: 15, image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300' },
+                                { id: 49, name: 'Iced Latte', type: 'veg', tags: ['VEGETARIAN'], description: 'Cold coffee with milk', price: 18, image: 'https://images.unsplash.com/photo-1517487881594-2787fef5ebf7?w=300' },
+                                { id: 50, name: 'Green Tea', type: 'veg', tags: ['VEGAN'], description: 'Organic green tea', price: 12, image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=300' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'kids',
+                    name: 'Kids Menu',
+                    description: 'For children',
+                    image: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=400',
+                    available: '00:00-23:59',
+                    subcategories: [
+                        {
+                            name: 'SOUPS',
+                            items: [
+                                { id: 51, name: 'Chicken Soup', type: 'non-veg', tags: [], description: 'Mild chicken soup for kids', price: 22, image: 'https://images.unsplash.com/photo-1547592166-23ac45744acd?w=300' },
+                                { id: 52, name: 'Vegetable Soup', type: 'veg', tags: ['VEGAN'], description: 'Creamy vegetable soup', price: 20, image: 'https://images.unsplash.com/photo-1476718406336-bb5a9690ee2a?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'MAIN DISHES',
+                            items: [
+                                { id: 53, name: 'Mini Burger', type: 'non-veg', tags: [], description: 'Small beef burger with fries', price: 32, image: 'https://images.unsplash.com/photo-1586190848861-99aa4a171e90?w=300' },
+                                { id: 54, name: 'Chicken Nuggets', type: 'non-veg', tags: [], description: 'Crispy chicken nuggets with dip', price: 28, image: 'https://images.unsplash.com/photo-1619894991209-e2ab4e413952?w=300' },
+                                { id: 55, name: 'Mac & Cheese', type: 'veg', tags: ['VEGETARIAN'], description: 'Creamy macaroni and cheese', price: 25, image: 'https://images.unsplash.com/photo-1550507992-eb63ffee0847?w=300' },
+                                { id: 56, name: 'Pizza Slice', type: 'veg', tags: ['VEGETARIAN'], description: 'Cheesy pizza slice for kids', price: 22, image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=300' },
+                                { id: 57, name: 'Fish Fingers', type: 'non-veg', tags: [], description: 'Breaded fish fingers with tartar sauce', price: 30, image: 'https://images.unsplash.com/photo-1615870216519-2f9fa575fa5c?w=300' },
+                                { id: 58, name: 'Spaghetti Bolognese', type: 'non-veg', tags: [], description: 'Pasta with meat sauce (kids portion)', price: 28, image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=300' },
+                                { id: 59, name: 'Grilled Cheese Sandwich', type: 'veg', tags: ['VEGETARIAN'], description: 'Classic grilled cheese', price: 20, image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=300' },
+                                { id: 60, name: 'Hot Dog', type: 'non-veg', tags: [], description: 'Classic hot dog with ketchup', price: 22, image: 'https://images.unsplash.com/photo-1612392062422-1f7e0e4b6fdc?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'SIDES',
+                            items: [
+                                { id: 61, name: 'Fruit Cup', type: 'veg', tags: ['VEGAN', 'GLUTEN FREE'], description: 'Fresh cut fruits', price: 15, image: 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=300' },
+                                { id: 62, name: 'Carrot Sticks', type: 'veg', tags: ['VEGAN', 'GLUTEN FREE'], description: 'Fresh carrot sticks with dip', price: 12, image: 'https://images.unsplash.com/photo-1582515073490-39981397c445?w=300' },
+                                { id: 63, name: 'Potato Wedges', type: 'veg', tags: ['VEGAN'], description: 'Crispy potato wedges', price: 18, image: 'https://images.unsplash.com/photo-1639024471283-03518883512d?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'DESSERTS',
+                            items: [
+                                { id: 64, name: 'Ice Cream Sundae', type: 'veg', tags: ['VEGETARIAN'], description: 'Vanilla ice cream with toppings', price: 20, image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=300' },
+                                { id: 65, name: 'Chocolate Brownie', type: 'veg', tags: ['VEGETARIAN'], description: 'Warm chocolate brownie', price: 18, image: 'https://images.unsplash.com/photo-1515037893149-de7f840978e2?w=300' },
+                                { id: 66, name: 'Pancakes with Syrup', type: 'veg', tags: ['VEGETARIAN'], description: 'Mini pancakes with maple syrup', price: 22, image: 'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=300' },
+                                { id: 67, name: 'Cookies', type: 'veg', tags: ['VEGETARIAN'], description: 'Chocolate chip cookies (3 pcs)', price: 15, image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'BEVERAGES',
+                            items: [
+                                { id: 68, name: 'Chocolate Milkshake', type: 'veg', tags: ['VEGETARIAN'], description: 'Rich chocolate milkshake', price: 18, image: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=300' },
+                                { id: 69, name: 'Strawberry Milkshake', type: 'veg', tags: ['VEGETARIAN'], description: 'Fresh strawberry milkshake', price: 18, image: 'https://images.unsplash.com/photo-1623065422902-30a2d299bbe4?w=300' },
+                                { id: 70, name: 'Apple Juice', type: 'veg', tags: ['VEGAN'], description: '100% apple juice', price: 12, image: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=300' },
+                                { id: 71, name: 'Hot Chocolate', type: 'veg', tags: ['VEGETARIAN'], description: 'Warm hot chocolate', price: 15, image: 'https://images.unsplash.com/photo-1542990253-a781e04c0082?w=300' },
+                                { id: 72, name: 'Orange Soda', type: 'veg', tags: ['VEGAN'], description: 'Fizzy orange soda', price: 10, image: 'https://images.unsplash.com/photo-1581006852262-e4307cf6283a?w=300' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'dinner',
+                    name: 'Dinner Menu',
+                    description: '6 PM - 11:30 PM',
+                    image: 'https://images.unsplash.com/photo-1547573854-74d2a71d0826?w=400',
+                    available: '18:00-23:30',
+                    subcategories: [
+                        {
+                            name: 'STARTERS',
+                            items: [
+                                { id: 73, name: 'Bruschetta', type: 'veg', tags: ['VEGAN'], description: 'Toasted bread with tomatoes and basil', price: 32, image: 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?w=300' },
+                                { id: 74, name: 'Calamari Rings', type: 'non-veg', tags: [], description: 'Fried squid rings with lemon', price: 45, image: 'https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=300' },
+                                { id: 75, name: 'Prawn Cocktail', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Chilled prawns with cocktail sauce', price: 52, image: 'https://images.unsplash.com/photo-1565680018434-b513d5e5fd47?w=300' },
+                                { id: 76, name: 'Caprese Salad', type: 'veg', tags: ['VEGETARIAN', 'GLUTEN FREE'], description: 'Tomato, mozzarella, and basil', price: 38, image: 'https://images.unsplash.com/photo-1592417817098-8fd3d9eb14a5?w=300' },
+                                { id: 77, name: 'Stuffed Mushrooms', type: 'veg', tags: ['VEGETARIAN'], description: 'Mushrooms stuffed with cheese and herbs', price: 35, image: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'MAIN COURSES',
+                            items: [
+                                { id: 78, name: 'Ribeye Steak', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Premium ribeye steak 300g', price: 120, image: 'https://images.unsplash.com/photo-1558030006-450675393462?w=300' },
+                                { id: 79, name: 'Lamb Chops', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Grilled lamb chops with mint sauce', price: 95, image: 'https://images.unsplash.com/photo-1544025162-d76694265947?w=300' },
+                                { id: 80, name: 'Seafood Paella', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Spanish rice with mixed seafood', price: 95, image: 'https://images.unsplash.com/photo-1534080564583-6be75777b70a?w=300' },
+                                { id: 81, name: 'Lobster Thermidor', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Lobster with creamy sauce', price: 150, image: 'https://images.unsplash.com/photo-1625944525533-473f1a3d54e7?w=300' },
+                                { id: 82, name: 'Duck Confit', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Slow-cooked duck leg', price: 88, image: 'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=300' },
+                                { id: 83, name: 'Vegetable Wellington', type: 'veg', tags: ['VEGAN'], description: 'Vegetables in puff pastry', price: 65, image: 'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=300' },
+                                { id: 84, name: 'Beef Tenderloin', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Tender beef fillet with truffle sauce', price: 135, image: 'https://images.unsplash.com/photo-1600891964092-4316c288032e?w=300' },
+                                { id: 85, name: 'Grilled Whole Fish', type: 'non-veg', tags: ['GLUTEN FREE'], description: 'Whole sea bass grilled to perfection', price: 88, image: 'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'PASTA & RISOTTO',
+                            items: [
+                                { id: 86, name: 'Lobster Ravioli', type: 'non-veg', tags: [], description: 'Lobster-filled pasta with cream sauce', price: 78, image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=300' },
+                                { id: 87, name: 'Truffle Risotto', type: 'veg', tags: ['VEGETARIAN', 'GLUTEN FREE'], description: 'Creamy risotto with black truffle', price: 72, image: 'https://images.unsplash.com/photo-1476124369491-c4cc9b4f9346?w=300' },
+                                { id: 88, name: 'Seafood Linguine', type: 'non-veg', tags: [], description: 'Pasta with mixed seafood', price: 68, image: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?w=300' },
+                                { id: 89, name: 'Penne Arrabiata', type: 'veg', tags: ['VEGAN'], description: 'Spicy tomato pasta', price: 48, image: 'https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'DESSERTS',
+                            items: [
+                                { id: 90, name: 'Crème Brûlée', type: 'veg', tags: ['VEGETARIAN', 'GLUTEN FREE'], description: 'Classic French dessert', price: 42, image: 'https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?w=300' },
+                                { id: 91, name: 'Panna Cotta', type: 'veg', tags: ['VEGETARIAN', 'GLUTEN FREE'], description: 'Italian cream dessert with berries', price: 38, image: 'https://images.unsplash.com/photo-1488477304112-4944851de03d?w=300' },
+                                { id: 92, name: 'Chocolate Fondant', type: 'veg', tags: ['VEGETARIAN'], description: 'Molten chocolate cake', price: 40, image: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=300' }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    id: 'bar',
+                    name: 'Bar Menu',
+                    description: 'Beverages & Drinks',
+                    image: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=400',
+                    available: '00:00-23:59',
+                    subcategories: [
+                        {
+                            name: 'HOT BEVERAGES',
+                            items: [
+                                { id: 93, name: 'Espresso', type: 'veg', tags: ['VEGAN'], description: 'Strong Italian coffee', price: 12, image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300' },
+                                { id: 94, name: 'Cappuccino', type: 'veg', tags: ['VEGETARIAN'], description: 'Coffee with steamed milk', price: 15, image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300' },
+                                { id: 95, name: 'Latte', type: 'veg', tags: ['VEGETARIAN'], description: 'Smooth coffee with milk', price: 18, image: 'https://images.unsplash.com/photo-1517487881594-2787fef5ebf7?w=300' },
+                                { id: 96, name: 'Hot Chocolate', type: 'veg', tags: ['VEGETARIAN'], description: 'Rich hot chocolate', price: 18, image: 'https://images.unsplash.com/photo-1542990253-a781e04c0082?w=300' },
+                                { id: 97, name: 'Green Tea', type: 'veg', tags: ['VEGAN'], description: 'Organic green tea', price: 12, image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'COLD BEVERAGES',
+                            items: [
+                                { id: 98, name: 'Iced Coffee', type: 'veg', tags: ['VEGETARIAN'], description: 'Cold brew coffee', price: 18, image: 'https://images.unsplash.com/photo-1517487881594-2787fef5ebf7?w=300' },
+                                { id: 99, name: 'Iced Latte', type: 'veg', tags: ['VEGETARIAN'], description: 'Cold coffee with milk', price: 20, image: 'https://images.unsplash.com/photo-1517487881594-2787fef5ebf7?w=300' },
+                                { id: 100, name: 'Fresh Orange Juice', type: 'veg', tags: ['VEGAN'], description: 'Freshly squeezed', price: 18, image: 'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=300' },
+                                { id: 101, name: 'Lemonade', type: 'veg', tags: ['VEGAN'], description: 'Fresh lemon juice', price: 15, image: 'https://images.unsplash.com/photo-1523677011781-c91d1bbe2f0d?w=300' },
+                                { id: 102, name: 'Iced Tea', type: 'veg', tags: ['VEGAN'], description: 'Chilled tea with lemon', price: 15, image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'MOCKTAILS',
+                            items: [
+                                { id: 103, name: 'Virgin Mojito', type: 'veg', tags: ['VEGAN'], description: 'Mint, lime, and soda', price: 28, image: 'https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=300' },
+                                { id: 104, name: 'Passion Fruit Cooler', type: 'veg', tags: ['VEGAN'], description: 'Tropical passion fruit drink', price: 30, image: 'https://images.unsplash.com/photo-1536935338788-846bb9981813?w=300' },
+                                { id: 105, name: 'Strawberry Basil Smash', type: 'veg', tags: ['VEGAN'], description: 'Strawberry with fresh basil', price: 32, image: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300' },
+                                { id: 106, name: 'Pineapple Mint Crush', type: 'veg', tags: ['VEGAN'], description: 'Fresh pineapple with mint', price: 28, image: 'https://images.unsplash.com/photo-1546548970-71785318a17b?w=300' },
+                                { id: 107, name: 'Blue Lagoon', type: 'veg', tags: ['VEGAN'], description: 'Blue curacao mocktail', price: 30, image: 'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?w=300' }
+                            ]
+                        },
+                        {
+                            name: 'SMOOTHIES',
+                            items: [
+                                { id: 108, name: 'Green Detox', type: 'veg', tags: ['VEGAN'], description: 'Spinach, kale, apple', price: 28, image: 'https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=300' },
+                                { id: 109, name: 'Berry Blast', type: 'veg', tags: ['VEGAN'], description: 'Mixed berries smoothie', price: 28, image: 'https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=300' },
+                                { id: 110, name: 'Tropical Paradise', type: 'veg', tags: ['VEGAN'], description: 'Mango, pineapple, coconut', price: 30, image: 'https://images.unsplash.com/photo-1546548970-71785318a17b?w=300' },
+                                { id: 111, name: 'Avocado Dream', type: 'veg', tags: ['VEGAN'], description: 'Avocado with banana and honey', price: 32, image: 'https://images.unsplash.com/photo-1623428454614-abaf00244e52?w=300' }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        };
+
+        // Translations
+        const translations = {
+            en: {
+                appName: 'QuickServe',
+                scanQR: 'Scan QR Code',
+                uploadQR: 'Upload QR Code',
+                tryDemo: 'Try Demo Restaurant',
+                signIn: 'Sign In',
+                signUp: 'Sign Up',
+                guest: 'Guest',
+                ourMenu: 'Our Menu',
+                yourCart: 'Your Cart',
+                placeOrder: 'Place Order',
+                total: 'Total',
+                currency: 'AED'
+            },
+            ar: {
+                appName: 'كويك سيرف',
+                scanQR: 'مسح رمز الاستجابة السريعة',
+                uploadQR: 'تحميل رمز الاستجابة السريعة',
+                tryDemo: 'جرب المطعم التجريبي',
+                signIn: 'تسجيل الدخول',
+                signUp: 'التسجيل',
+                guest: 'ضيف',
+                ourMenu: 'قائمتنا',
+                yourCart: 'سلتك',
+                placeOrder: 'تقديم الطلب',
+                total: 'المجموع',
+                currency: 'د.إ'
+            },
+            ru: {
+                appName: 'QuickServe',
+                scanQR: 'Сканировать QR-код',
+                uploadQR: 'Загрузить QR-код',
+                tryDemo: 'Попробовать демо',
+                signIn: 'Войти',
+                signUp: 'Регистрация',
+                guest: 'Гость',
+                ourMenu: 'Наше меню',
+                yourCart: 'Ваша корзина',
+                placeOrder: 'Оформить заказ',
+                total: 'Итого',
+                currency: 'AED'
+            }
+        };
+
+        // Sample QR Codes (restaurant IDs)
+        const sampleQRCodes = [
+            'QS-TABLE-001',
+            'QS-TABLE-005',
+            'QS-TABLE-012',
+            'QS-TAKEAWAY-001',
+            'QS-DEMO-RESTAURANT'
+        ];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMenuCategories();
+            updateLanguage();
+            initIOSEventListeners();
+        });
+
+        // iOS-Optimized Event Listeners
+        function initIOSEventListeners() {
+            console.log('Initializing iOS event listeners...');
+            
+            // Try Demo Restaurant Button
+            const tryDemoBtn = document.getElementById('tryDemoBtn');
+            if (tryDemoBtn) {
+                console.log('Try Demo Button found!');
+                tryDemoBtn.addEventListener('click', function(e) {
+                    console.log('Demo button clicked!');
+                    e.preventDefault();
+                    e.stopPropagation();
+                    useDemoRestaurant();
+                }, false);
+                
+                tryDemoBtn.addEventListener('touchstart', function(e) {
+                    console.log('Demo button touched!');
+                    e.target.style.opacity = '0.8';
+                }, false);
+                
+                tryDemoBtn.addEventListener('touchend', function(e) {
+                    console.log('Demo button touch ended!');
+                    e.target.style.opacity = '1';
+                    e.preventDefault();
+                    e.stopPropagation();
+                    useDemoRestaurant();
+                }, false);
+            } else {
+                console.error('Try Demo Button NOT found!');
+            }
+
+            // Start QR Scan Button
+            const scanBtn = document.getElementById('startQRScanBtn');
+            if (scanBtn) {
+                scanBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    startQRScanner();
+                }, false);
+                
+                scanBtn.addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    startQRScanner();
+                }, false);
+            }
+
+            // Auth Tabs
+            document.querySelectorAll('.auth-tab').forEach(function(tab) {
+                tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const tabType = this.getAttribute('data-tab');
+                    switchAuthTab(tabType);
+                }, false);
+                
+                tab.addEventListener('touchend', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const tabType = this.getAttribute('data-tab');
+                    switchAuthTab(tabType);
+                }, false);
+            });
+
+            console.log('Event listeners initialized!');
+        }
+
+        // Language Management
+        function updateLanguage() {
+            const lang = appState.currentLanguage;
+            const t = translations[lang] || translations.en;
+            
+            // Update text content
+            document.querySelector('.app-header h1').textContent = t.appName;
+        }
+
+        document.getElementById('languageSelector').addEventListener('change', function(e) {
+            appState.currentLanguage = e.target.value;
+            updateLanguage();
+        });
+
+        // Auth Tab Switching
+        function switchAuthTab(tab) {
+            console.log('Switching to tab:', tab);
+            document.querySelectorAll('.auth-tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(el => el.classList.add('d-none'));
+            
+            // Activate the correct tab
+            document.querySelectorAll('.auth-tab').forEach(el => {
+                if (el.getAttribute('data-tab') === tab) {
+                    el.classList.add('active');
+                }
+            });
+            
+            if (tab === 'signin') {
+                document.getElementById('signinForm').classList.remove('d-none');
+            } else if (tab === 'signup') {
+                document.getElementById('signupForm').classList.remove('d-none');
+            } else if (tab === 'guest') {
+                document.getElementById('guestForm').classList.remove('d-none');
+            }
+        }
+
+        // QR Code Scanner
+        let html5QrCode = null;
+
+        function startQRScanner() {
+            const qrReader = document.getElementById('qr-reader');
+            qrReader.classList.remove('d-none');
+            
+            html5QrCode = new Html5Qrcode("qr-reader");
+            
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                (decodedText) => {
+                    html5QrCode.stop();
+                    qrReader.classList.add('d-none');
+                    processQRCode(decodedText);
+                },
+                (errorMessage) => {
+                    // Handle scan errors silently
+                }
+            ).catch(err => {
+                alert('Camera access denied. Please upload QR code instead.');
+                qrReader.classList.add('d-none');
+            });
+        }
+
+        function handleQRUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            html5QrCode = new Html5Qrcode("qr-reader");
+            
+            html5QrCode.scanFile(file, true)
+                .then(decodedText => {
+                    processQRCode(decodedText);
+                })
+                .catch(err => {
+                    alert('Could not read QR code from image. Please try again.');
+                });
+        }
+
+        function processQRCode(qrData) {
+            // Simulate QR code processing
+            appState.currentRestaurant = qrData;
+            showScreen('menuScreen');
+        }
+
+        function useDemoRestaurant() {
+            appState.currentRestaurant = 'QS-DEMO-RESTAURANT';
+            appState.currentUser = { name: 'Demo User', type: 'guest' };
+            showScreen('menuScreen');
+        }
+
+        // Authentication
+        function handleSignIn() {
+            const username = document.getElementById('signinUsername').value;
+            const password = document.getElementById('signinPassword').value;
+            
+            if (!username || !password) {
+                alert('Please enter username and password');
+                return;
+            }
+            
+            // Show OTP modal
+            document.getElementById('otpModal').classList.add('active');
+        }
+
+        function handleSignUp() {
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const mobile = document.getElementById('signupMobile').value;
+            const password = document.getElementById('signupPassword').value;
+            
+            if (!name || !email || !mobile || !password) {
+                alert('Please fill all fields');
+                return;
+            }
+            
+            appState.currentUser = { name, email, mobile, type: 'registered' };
+            
+            // Show OTP modal
+            document.getElementById('otpModal').classList.add('active');
+        }
+
+        function handleGuestLogin() {
+            const name = document.getElementById('guestName').value;
+            const mobile = document.getElementById('guestMobile').value;
+            
+            if (!name || !mobile) {
+                alert('Please enter name and mobile number');
+                return;
+            }
+            
+            appState.currentUser = { name, mobile, type: 'guest' };
+            showScreen('menuScreen');
+        }
+
+        function verifyOTP() {
+            const otp = document.getElementById('otpInput').value;
+            
+            if (otp === '1234') {
+                document.getElementById('otpModal').classList.remove('active');
+                showScreen('menuScreen');
+            } else {
+                alert('Invalid OTP. Please use 1234 for demo.');
+            }
+        }
+
+        // Screen Management
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+            appState.currentScreen = screenId;
+            
+            // Show/hide back button
+            if (screenId === 'loginScreen') {
+                document.getElementById('backBtn').classList.remove('active');
+            } else {
+                document.getElementById('backBtn').classList.add('active');
+            }
+        }
+
+        document.getElementById('backBtn').addEventListener('click', function() {
+            if (appState.currentScreen === 'itemsScreen') {
+                showScreen('menuScreen');
+            } else if (appState.currentScreen === 'menuScreen') {
+                showScreen('loginScreen');
+            }
+        });
+
+        // Menu Rendering
+        function renderMenuCategories() {
+            const container = document.getElementById('menuCategories');
+            container.innerHTML = '';
+            
+            menuData.categories.forEach(category => {
+                const isAvailable = checkAvailability(category.available);
+                
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.onclick = () => openCategory(category);
+                
+                card.innerHTML = `
+                    <img src="${category.image}" alt="${category.name}">
+                    <div class="availability-badge ${isAvailable ? '' : 'unavailable-badge'}">
+                        ${isAvailable ? 'Available' : 'Unavailable'}
+                    </div>
+                    <div class="category-info">
+                        <h3>${category.name}</h3>
+                        <p>${category.description}</p>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+
+        function checkAvailability(timeRange) {
+            if (timeRange === '00:00-23:59') return true;
+            
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            const [startTime, endTime] = timeRange.split('-');
+            const [startHour, startMin] = startTime.split(':').map(Number);
+            const [endHour, endMin] = endTime.split(':').map(Number);
+            
+            const start = startHour * 60 + startMin;
+            const end = endHour * 60 + endMin;
+            
+            return currentTime >= start && currentTime <= end;
+        }
+
+        function openCategory(category) {
+            appState.currentCategory = category;
+            document.getElementById('categoryTitle').textContent = category.name;
+            renderSubcategoryTabs(category.subcategories);
+            
+            // Select first subcategory by default
+            if (category.subcategories && category.subcategories.length > 0) {
+                selectSubcategory(category.subcategories[0]);
+            }
+            
+            showScreen('itemsScreen');
+        }
+
+        function renderSubcategoryTabs(subcategories) {
+            const container = document.getElementById('subcategoryTabs');
+            container.innerHTML = '';
+            
+            subcategories.forEach((subcategory, index) => {
+                const tab = document.createElement('div');
+                tab.className = `subcategory-tab ${index === 0 ? 'active' : ''}`;
+                tab.textContent = subcategory.name;
+                tab.onclick = () => {
+                    document.querySelectorAll('.subcategory-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    selectSubcategory(subcategory);
+                };
+                container.appendChild(tab);
+            });
+        }
+
+        function selectSubcategory(subcategory) {
+            appState.currentSubcategory = subcategory;
+            renderMenuItems(subcategory.items);
+        }
+
+        function renderMenuItems(items) {
+            const container = document.getElementById('menuItemsList');
+            container.innerHTML = '';
+            
+            items.forEach(item => {
+                const cartItem = appState.cart.find(ci => ci.id === item.id);
+                const quantity = cartItem ? cartItem.quantity : 0;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'menu-item';
+                
+                // Generate tags HTML
+                let tagsHTML = '';
+                if (item.tags && item.tags.length > 0) {
+                    tagsHTML = '<div class="menu-item-tags">';
+                    item.tags.forEach(tag => {
+                        const tagClass = tag.toLowerCase().replace(/\s+/g, '-');
+                        tagsHTML += `<span class="item-tag ${tagClass}">${tag}</span>`;
+                    });
+                    tagsHTML += '</div>';
+                }
+                
+                itemDiv.innerHTML = `
+                    <img src="${item.image}" alt="${item.name}" class="menu-item-image">
+                    <div class="menu-item-info">
+                        <div class="menu-item-header">
+                            <div>
+                                <span class="menu-item-name">${item.name}</span>
+                                <span class="menu-item-type ${item.type}"></span>
+                            </div>
+                        </div>
+                        ${tagsHTML}
+                        <p class="menu-item-description">${item.description}</p>
+                        <div class="menu-item-footer">
+                            <span class="menu-item-price">AED ${item.price.toFixed(2)}</span>
+                            ${quantity === 0 ? 
+                                `<button class="add-to-cart-btn" onclick="addToCart(${item.id})">ADD</button>` :
+                                `<div class="quantity-control">
+                                    <button onclick="decreaseQuantity(${item.id})">-</button>
+                                    <span>${quantity}</span>
+                                    <button onclick="increaseQuantity(${item.id})">+</button>
+                                </div>`
+                            }
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(itemDiv);
+            });
+        }
+
+        // Cart Management
+        function addToCart(itemId) {
+            const allItems = menuData.categories.flatMap(cat => 
+                cat.subcategories ? cat.subcategories.flatMap(sub => sub.items) : []
+            );
+            const item = allItems.find(i => i.id === itemId);
+            
+            if (!item) return;
+            
+            const existingItem = appState.cart.find(ci => ci.id === itemId);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                appState.cart.push({
+                    ...item,
+                    quantity: 1
+                });
+            }
+            
+            updateCart();
+            if (appState.currentSubcategory) {
+                renderMenuItems(appState.currentSubcategory.items);
+            }
+        }
+
+        function increaseQuantity(itemId) {
+            const cartItem = appState.cart.find(ci => ci.id === itemId);
+            if (cartItem) {
+                cartItem.quantity++;
+                updateCart();
+                if (appState.currentSubcategory) {
+                    renderMenuItems(appState.currentSubcategory.items);
+                }
+            }
+        }
+
+        function decreaseQuantity(itemId) {
+            const cartItem = appState.cart.find(ci => ci.id === itemId);
+            if (cartItem) {
+                cartItem.quantity--;
+                if (cartItem.quantity === 0) {
+                    appState.cart = appState.cart.filter(ci => ci.id !== itemId);
+                }
+                updateCart();
+                if (appState.currentSubcategory) {
+                    renderMenuItems(appState.currentSubcategory.items);
+                }
+            }
+        }
+
+        function updateCart() {
+            const totalItems = appState.cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            if (totalItems > 0) {
+                document.getElementById('cartFab').style.display = 'flex';
+                document.getElementById('cartBadge').textContent = totalItems;
+            } else {
+                document.getElementById('cartFab').style.display = 'none';
+            }
+            
+            renderCartItems();
+        }
+
+        function renderCartItems() {
+            const container = document.getElementById('cartItemsList');
+            
+            if (appState.cart.length === 0) {
+                container.innerHTML = '<p class="text-center" style="color: var(--text-muted);">Your cart is empty</p>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            
+            appState.cart.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                
+                itemDiv.innerHTML = `
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <p>AED ${item.price.toFixed(2)} × ${item.quantity}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="quantity-control" style="margin-bottom: 8px;">
+                            <button onclick="decreaseQuantity(${item.id})">-</button>
+                            <span>${item.quantity}</span>
+                            <button onclick="increaseQuantity(${item.id})">+</button>
+                        </div>
+                        <strong>AED ${(item.price * item.quantity).toFixed(2)}</strong>
+                    </div>
+                `;
+                
+                container.appendChild(itemDiv);
+            });
+            
+            updateCartSummary();
+        }
+
+        function updateCartSummary() {
+            const subtotal = appState.cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const tax = subtotal * 0.05;
+            
+            let deliveryCharge = 0;
+            let packagingCharge = 0;
+            
+            if (appState.orderType === 'delivery') {
+                deliveryCharge = 15;
+                packagingCharge = 5;
+            } else if (appState.orderType === 'pickup') {
+                packagingCharge = 3;
+            }
+            
+            const total = subtotal + tax + deliveryCharge + packagingCharge;
+            
+            document.getElementById('subtotalAmount').textContent = `AED ${subtotal.toFixed(2)}`;
+            document.getElementById('taxAmount').textContent = `AED ${tax.toFixed(2)}`;
+            document.getElementById('totalAmount').textContent = `AED ${total.toFixed(2)}`;
+            
+            if (deliveryCharge > 0) {
+                document.getElementById('deliveryChargeRow').style.display = 'flex';
+                document.getElementById('deliveryCharge').textContent = `AED ${deliveryCharge.toFixed(2)}`;
+            } else {
+                document.getElementById('deliveryChargeRow').style.display = 'none';
+            }
+            
+            if (packagingCharge > 0) {
+                document.getElementById('packagingChargeRow').style.display = 'flex';
+                document.getElementById('packagingCharge').textContent = `AED ${packagingCharge.toFixed(2)}`;
+            } else {
+                document.getElementById('packagingChargeRow').style.display = 'none';
+            }
+        }
+
+        function openCart() {
+            renderCartItems();
+            document.getElementById('cartModal').classList.add('active');
+        }
+
+        function closeCart() {
+            document.getElementById('cartModal').classList.remove('active');
+        }
+
+        // Checkout Process
+        function proceedToCheckout() {
+            if (appState.cart.length === 0) {
+                alert('Your cart is empty');
+                return;
+            }
+            
+            closeCart();
+            document.getElementById('orderTypeModal').classList.add('active');
+        }
+
+        function closeOrderTypeModal() {
+            document.getElementById('orderTypeModal').classList.remove('active');
+        }
+
+        function selectOrderType(type) {
+            appState.orderType = type;
+            
+            document.querySelectorAll('.order-type-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.target.closest('.order-type-card').classList.add('selected');
+            
+            setTimeout(() => {
+                closeOrderTypeModal();
+                showOrderDetailsForm();
+            }, 300);
+        }
+
+        function showOrderDetailsForm() {
+            const content = document.getElementById('orderDetailsContent');
+            
+            if (appState.orderType === 'delivery') {
+                content.innerHTML = `
+                    <div class="form-group">
+                        <label>Delivery Address</label>
+                        <textarea class="form-control" id="deliveryAddress" rows="3" placeholder="Enter your complete address"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="tel" class="form-control" id="deliveryPhone" value="${appState.currentUser?.mobile || ''}" placeholder="+971XXXXXXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label>Delivery Instructions (Optional)</label>
+                        <input type="text" class="form-control" id="deliveryInstructions" placeholder="E.g., Ring the doorbell">
+                    </div>
+                `;
+            } else if (appState.orderType === 'dine') {
+                content.innerHTML = `
+                    <div class="form-group">
+                        <label>Table Number</label>
+                        <input type="text" class="form-control" id="tableNumber" placeholder="Enter table number">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Guests</label>
+                        <input type="number" class="form-control" id="guestCount" min="1" value="1">
+                    </div>
+                    <p style="font-size: 14px; color: var(--text-muted); margin-top: 16px;">
+                        <i class="fas fa-info-circle"></i> You can choose to pay before or after your meal
+                    </p>
+                `;
+            } else if (appState.orderType === 'pickup') {
+                content.innerHTML = `
+                    <div class="form-group">
+                        <label>Pickup Name</label>
+                        <input type="text" class="form-control" id="pickupName" value="${appState.currentUser?.name || ''}" placeholder="Your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Contact Number</label>
+                        <input type="tel" class="form-control" id="pickupPhone" value="${appState.currentUser?.mobile || ''}" placeholder="+971XXXXXXXXX">
+                    </div>
+                    <div style="background: var(--light-bg); padding: 12px; border-radius: 8px; margin-top: 16px;">
+                        <p style="margin: 0; font-size: 14px;">
+                            <i class="fas fa-clock"></i> <strong>Estimated time:</strong> 25-30 minutes
+                        </p>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('orderDetailsModal').classList.add('active');
+        }
+
+        function closeOrderDetailsModal() {
+            document.getElementById('orderDetailsModal').classList.remove('active');
+        }
+
+        function proceedToPayment() {
+            // Validate order details
+            if (appState.orderType === 'delivery') {
+                const address = document.getElementById('deliveryAddress').value;
+                const phone = document.getElementById('deliveryPhone').value;
+                
+                if (!address || !phone) {
+                    alert('Please fill all required fields');
+                    return;
+                }
+                
+                appState.orderDetails = { address, phone };
+            } else if (appState.orderType === 'dine') {
+                const tableNumber = document.getElementById('tableNumber').value;
+                
+                if (!tableNumber) {
+                    alert('Please enter table number');
+                    return;
+                }
+                
+                appState.orderDetails = { tableNumber };
+            } else if (appState.orderType === 'pickup') {
+                const name = document.getElementById('pickupName').value;
+                const phone = document.getElementById('pickupPhone').value;
+                
+                if (!name || !phone) {
+                    alert('Please fill all required fields');
+                    return;
+                }
+                
+                appState.orderDetails = { name, phone };
+            }
+            
+            closeOrderDetailsModal();
+            updateCartSummary();
+            showPaymentOptions();
+        }
+
+        function showPaymentOptions() {
+            const content = document.getElementById('paymentOptions');
+            
+            let options = [];
+            
+            if (appState.orderType === 'dine') {
+                options = [
+                    { id: 'pay-before', icon: 'fa-credit-card', name: 'Pay Before Dining', desc: 'Pay now using online methods' },
+                    { id: 'pay-after', icon: 'fa-receipt', name: 'Pay After Dining', desc: 'Pay after your meal' }
+                ];
+            } else {
+                options = [
+                    { id: 'upi', icon: 'fa-mobile-alt', name: 'UPI Payment', desc: 'Google Pay, PhonePe, etc.' },
+                    { id: 'card', icon: 'fa-credit-card', name: 'Card Payment', desc: 'Credit or Debit Card' },
+                    { id: 'netbanking', icon: 'fa-university', name: 'Net Banking', desc: 'Pay via your bank' }
+                ];
+                
+                if (appState.orderType !== 'dine') {
+                    options.push({ id: 'cod', icon: 'fa-money-bill-wave', name: 'Cash on Delivery', desc: 'Pay when you receive' });
+                }
+            }
+            
+            content.innerHTML = options.map(option => `
+                <div class="payment-method" onclick="selectPaymentMethod('${option.id}')">
+                    <i class="fas ${option.icon}"></i>
+                    <div class="payment-method-info">
+                        <h4>${option.name}</h4>
+                        <p>${option.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('paymentModal').classList.add('active');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.remove('active');
+        }
+
+        function selectPaymentMethod(method) {
+            appState.selectedPaymentMethod = method;
+            
+            document.querySelectorAll('.payment-method').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.payment-method').classList.add('selected');
+        }
+
+        function processPayment() {
+            if (!appState.selectedPaymentMethod) {
+                alert('Please select a payment method');
+                return;
+            }
+            
+            // For pay-after or COD, show OTP verification
+            if (appState.selectedPaymentMethod === 'pay-after' || appState.selectedPaymentMethod === 'cod') {
+                closePaymentModal();
+                document.getElementById('otpModal').classList.add('active');
+                
+                // Override OTP verification to complete order
+                const originalVerify = window.verifyOTP;
+                window.verifyOTP = function() {
+                    const otp = document.getElementById('otpInput').value;
+                    if (otp === '1234') {
+                        document.getElementById('otpModal').classList.remove('active');
+                        completeOrder();
+                    } else {
+                        alert('Invalid OTP. Please use 1234 for demo.');
+                    }
+                };
+            } else {
+                // Simulate payment processing
+                closePaymentModal();
+                
+                // Show loading
+                const modal = document.getElementById('paymentModal');
+                modal.querySelector('.modal-content').innerHTML = `
+                    <div class="text-center">
+                        <div class="spinner"></div>
+                        <p>Processing payment...</p>
+                    </div>
+                `;
+                modal.classList.add('active');
+                
+                setTimeout(() => {
+                    modal.classList.remove('active');
+                    completeOrder();
+                }, 2000);
+            }
+        }
+
+        function completeOrder() {
+            const orderId = 'QS' + Date.now().toString().slice(-8);
+            
+            let confirmationText = `Order ID: ${orderId}<br><br>`;
+            
+            if (appState.orderType === 'delivery') {
+                confirmationText += 'Your order will be delivered in 30-45 minutes.';
+            } else if (appState.orderType === 'dine') {
+                confirmationText += `Your order has been sent to Table ${appState.orderDetails.tableNumber}.`;
+            } else if (appState.orderType === 'pickup') {
+                confirmationText += 'Your order will be ready for pickup in 25-30 minutes.';
+            }
+            
+            document.getElementById('orderConfirmationText').innerHTML = confirmationText;
+            document.getElementById('successModal').classList.add('active');
+            
+            // Clear cart
+            appState.cart = [];
+            updateCart();
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').classList.remove('active');
+            showScreen('menuScreen');
+        }
+    </script>
+</body>
+</html>
